@@ -2,7 +2,7 @@
   "series": "تفسير آيات الأحكام",
   "source": "إذاعة القرآن الكريم - دولة الكويت",
   "language": "ar",
-  "episodeCount": 3,
+  "episodeCount": 4,
   "episodes": [
     {
       "id": "ep01",
@@ -36,6 +36,17 @@
       "word": "word/ep03.docx",
       "sync": "sync/ep03.json",
       "paragraphCount": 35
+    },
+    {
+      "id": "ep04",
+      "number": 4,
+      "title": "تفسير آيات الأحكام – الحلقة 4",
+      "duration": 911.0,
+      "audio": "audio/ep04.m4a",
+      "text": "text/ep04.txt",
+      "word": "word/ep04.docx",
+      "sync": "sync/ep04.json",
+      "paragraphCount": 33
     }
   ]
 }
