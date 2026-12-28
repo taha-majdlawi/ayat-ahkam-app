@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
@@ -48,6 +49,16 @@ Future<void> _initAudioBackend() async {
   }
 }
 
+SystemUiOverlayStyle _overlayFor(Brightness icons) => SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      // iOS يصف سطوع الخلفية لا الأيقونات.
+      statusBarBrightness:
+          icons == Brightness.dark ? Brightness.light : Brightness.dark,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: icons,
+    );
+
 class AyatAhkamApp extends StatelessWidget {
   const AyatAhkamApp({super.key});
 
@@ -74,9 +85,15 @@ class AyatAhkamApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          builder: (context, child) => Directionality(
-            textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            // أيقونات شريط الحالة تتبع المظهر، ولو أُعيد فتح التطبيق.
+            value: Theme.of(context).brightness == Brightness.dark
+                ? _overlayFor(Brightness.light)
+                : _overlayFor(Brightness.dark),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
           home: const SplashScreen(),
         ),
