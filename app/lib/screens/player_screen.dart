@@ -35,13 +35,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Timer? _userScrollTimer;
   int? _highlightedSearchIndex;
 
+  /// الحلقة التي ظهر نصّها على الشاشة، و null أثناء التحميل أو الخطأ.
+  String? _shownEpisodeId;
+
+  /// موضع البداية يُعرف قبل أن يُبنى النص، فالتمرير إليه حينها يضيع؛
+  /// لذا ننتقل إليه لحظة ظهور النص.
+  void _scrollWhenTranscriptAppears() {
+    final ready = !_player.isLoading &&
+        _player.error == null &&
+        _player.transcript != null;
+    final id = ready ? _player.episode?.id : null;
+    if (id == _shownEpisodeId) return;
+    _shownEpisodeId = id;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _scrollToParagraph(_player.currentParagraph.value, animate: false);
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     _player.currentParagraph.addListener(_onParagraphChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scrollToParagraph(_player.currentParagraph.value, animate: false);
-    });
   }
 
   @override
@@ -182,6 +199,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
         body: Center(child: Text('لم تُفتح أي حلقة بعد')),
       );
     }
+
+    _scrollWhenTranscriptAppears();
 
     final library = context.watch<LibraryState>();
     final isFavorite = library.isFavorite(episode.id);
