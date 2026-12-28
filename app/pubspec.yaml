@@ -64,7 +64,7 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   image_path: "assets/images/icon_square.png"
   min_sdk_android: 23
-  adaptive_icon_background: "#0F3A47"
+  adaptive_icon_background: "#B8904F"
   adaptive_icon_foreground: "assets/images/icon_foreground.png"
   # الرسم مُعدّ بهوامشه، فلا نضيف هامشاً فوقه
   adaptive_icon_foreground_inset: 0

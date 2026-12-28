@@ -43,29 +43,18 @@ def render(name, w, h, body):
     return Image.open(png).convert('RGBA').crop((0, 0, w, h))
 
 
-# ── الأيقونة: الأصل فيه «ايآت» بدل «آيات»؛ نمحو السطر ونعيد كتابته ──
-src = Image.open(ROOT / 'design/icon-original.jpeg').convert('RGB')
-a = np.asarray(src).astype(float)
-y0, y1, x0, x1 = 1682, 1912, 440, 1615
-left = a[y0:y1, x0 - 24:x0].mean(1, keepdims=True)
-right = a[y0:y1, x1:x1 + 24].mean(1, keepdims=True)
-t = np.linspace(0, 1, x1 - x0)[None, :, None]
-a[y0:y1, x0:x1] = left * (1 - t) + right * t
-blank = Image.fromarray(a.clip(0, 255).astype('uint8'))
-
-# الزوايا البيضاء ← امتداد مموّه من الصورة نفسها (المتجران يقصّان الزوايا بأنفسهما)
+# ── الأيقونة: بلاطة بإطار ذهبي على خلفية بيضاء بظلّ؛ نقصّ البلاطة وحدها ──
 S = 2048
-ext = blank.crop((150, 150, S - 150, S - 150)).resize((S, S)).filter(ImageFilter.GaussianBlur(40))
+TILE = (169, 143, 1431, 1472)  # حدود الإطار في الأصل ١٦٠٠×١٦٠٠
+tile = Image.open(ROOT / 'design/icon-original.jpeg').convert('RGB').crop(TILE)
+tile = tile.resize((S, S), Image.LANCZOS)
+# خارج الزوايا المدوّرة ذهبيّ بلون الإطار (المتجران يقصّان الزوايا بأنفسهما)
+base = Image.new('RGB', (S, S), '#b8904f')
 mask = Image.new('L', (S, S), 0)
-ImageDraw.Draw(mask).rounded_rectangle((14, 14, S - 15, S - 15), 420, fill=255)
-base = ext.copy()
-base.paste(blank, (0, 0), mask.filter(ImageFilter.GaussianBlur(7)))
+ImageDraw.Draw(mask).rounded_rectangle((12, 12, S - 13, S - 13), 330, fill=255)
+base.paste(tile, (0, 0), mask.filter(ImageFilter.GaussianBlur(4)))
 base.save(OUT / 'base.png')
 base_uri = (OUT / 'base.png').as_uri()
-
-icon_html = (f'<img src="{base_uri}" style="left:0;top:0">'
-             '<div class=c style="top:1650px;font:700 190px/290px Amiri;color:#f7e6c4;'
-             'text-shadow:0 5px 10px #0009">تفسير آيات الأحكام</div>')
 
 
 def gold(size, line):
@@ -75,11 +64,10 @@ def gold(size, line):
 intro_uri = (ROOT / 'design/intro-original.jpg').as_uri()
 base_bg = f'<img src="{base_uri}" style="'
 jobs = {
-    'icon': (S, S, icon_html),
     'intro': (850, 1590, f'<img src="{intro_uri}" style="left:0;top:0">'
               '<div style="left:0;width:850px;top:1212px;height:140px;background:#fefcef"></div>'
               '<div class=c style="top:1196px;font:700 104px/160px Amiri;color:#56454f">تفسير آيات الأحكام</div>'),
-    'feature': (1024, 500, base_bg + 'left:0;top:0;width:1024px;height:1024px;margin-top:-300px;filter:blur(30px) brightness(.55);transform:scale(1.2)">'
+    'feature': (1024, 500, '<div style="inset:0;background:radial-gradient(circle at 25% 50%,#1a5f50,#0c3b33 55%,#07241f)"></div>'
                 + base_bg + 'left:50px;top:55px;width:390px;height:390px;border-radius:74px;box-shadow:0 10px 40px #000a">'
                 '<div style="left:460px;width:530px;top:95px;text-align:center;' + gold(82, 125) + '">آيات الأحكام</div>'
                 '<div style="left:460px;width:530px;top:215px;text-align:center;font:700 34px/50px Amiri;color:#f7f3e8">تفسير وبيان</div>'
@@ -90,21 +78,18 @@ jobs = {
 with ThreadPoolExecutor(3) as pool:
     res = dict(zip(jobs, pool.map(lambda k: render(k, *jobs[k]), jobs)))
 
-icon = res['icon'].convert('RGB')
+icon = base
 icon.resize((1024, 1024), Image.LANCZOS).save(IMG / 'icon_square.png')
 (ROOT / 'store').mkdir(exist_ok=True)
 icon.resize((512, 512), Image.LANCZOS).save(ROOT / 'store/icon-512.png')
 res['feature'].convert('RGB').save(ROOT / 'store/feature-1024x500.png')
 res['intro'].convert('RGB').save(IMG / 'intro.jpg', quality=92)
 
-# الأيقونة التكيّفية: النظام يُظهر الثلثين الأوسطين ويقصّهما دائرةً أحياناً،
-# فنصغّر الرسم إلى ٦٢٪ ونمدّ أطرافه بنسخة مموّهة كي لا يُقصّ الميزان ولا الاسم.
-A, inner = 1024, 640
+# الأيقونة التكيّفية: النظام يُظهر الثلثين الأوسطين (٦٨٣ من ١٠٢٤) ويقصّهما دائرةً
+# أحياناً؛ بمقاس ٧٨٠ يملأ المشهد الدائرة كلها ويبقى الاسم كاملاً داخلها.
+A, inner = 1024, 780
 fg = icon.resize((A, A)).filter(ImageFilter.GaussianBlur(60))
-m = Image.new('L', (inner, inner), 0)
-ImageDraw.Draw(m).rounded_rectangle((26, 26, inner - 27, inner - 27), 120, fill=255)
-fg.paste(icon.resize((inner, inner), Image.LANCZOS), ((A - inner) // 2,) * 2,
-         m.filter(ImageFilter.GaussianBlur(13)))
+fg.paste(icon.resize((inner, inner), Image.LANCZOS), ((A - inner) // 2,) * 2)
 fg.save(IMG / 'icon_foreground.png')
 
 # غلاف الإشعار: معتّم ليُقرأ العنوان فوقه
