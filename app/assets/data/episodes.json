@@ -2,7 +2,7 @@
   "series": "تفسير آيات الأحكام",
   "source": "إذاعة القرآن الكريم - دولة الكويت",
   "language": "ar",
-  "episodeCount": 9,
+  "episodeCount": 10,
   "episodes": [
     {
       "id": "ep01",
@@ -102,6 +102,17 @@
       "word": "word/ep09.docx",
       "sync": "sync/ep09.json",
       "paragraphCount": 29
+    },
+    {
+      "id": "ep10",
+      "number": 10,
+      "title": "تفسير آيات الأحكام – الحلقة 10",
+      "duration": 964.3,
+      "audio": "audio/ep10.m4a",
+      "text": "text/ep10.txt",
+      "word": "word/ep10.docx",
+      "sync": "sync/ep10.json",
+      "paragraphCount": 37
     }
   ]
 }
