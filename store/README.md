@@ -42,4 +42,4 @@
 
 - زد `version` في `app/pubspec.yaml` (الرقم بعد `+` يجب أن يزيد).
 - المستودع يبقى **عاماً**: التطبيق يقرأ الصوت من إصدار `audio-v1` فيه.
-- المفتاح `ayat-ahkam-upload.jks` و`key.properties` لهما نسخة احتياطية خارج هذا الجهاز.
+- المفتاح `ayat-ahkam-upload.jks` و`key.properties` : احتفظ بنسخة احتياطية منهما خارج هذا الجهاز.
