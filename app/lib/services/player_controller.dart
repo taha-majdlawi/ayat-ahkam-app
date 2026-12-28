@@ -34,6 +34,13 @@ class PlayerController extends ChangeNotifier {
   EpisodeTranscript? _transcript;
   bool _loading = false;
   String? _error;
+
+  /// رقم آخر طلب فتح. الضغط السريع على «التالية» يفتح أكثر من حلقة معاً،
+  /// فلا يجوز لطلب قديم أن يغيّر حالة الطلب الأحدث.
+  int _openRequest = 0;
+
+  /// الموضع المطلوب لحلقة لم يكتمل فتحها، كي تعود إليه إعادة المحاولة.
+  Duration? _pendingStart;
   PlaybackRepeatMode _repeat = PlaybackRepeatMode.off;
   Timer? _sleepTimer;
   Duration? _sleepRemaining;
@@ -186,14 +193,21 @@ class PlayerController extends ChangeNotifier {
     Duration? startAt,
     bool autoPlay = true,
   }) async {
-    if (_episode?.id == episode.id && _player.audioSource != null) {
+    if (_episode?.id == episode.id &&
+        _error == null &&
+        _player.audioSource != null) {
       if (startAt != null) await seek(startAt);
       if (autoPlay && !_player.playing) await _player.play();
       return;
     }
 
-    await _persistProgress();
+    final request = ++_openRequest;
+    bool superseded() => request != _openRequest;
 
+    await _persistProgress();
+    if (superseded()) return;
+
+    _pendingStart = startAt;
     _loading = true;
     _error = null;
     _episode = episode;
@@ -206,6 +220,7 @@ class PlayerController extends ChangeNotifier {
       _transcript = await _repo.loadTranscript(episode.id);
       final uri = await DownloadService.instance.sourceFor(episode);
       final artwork = await _artwork();
+      if (superseded()) return;
 
       await _player.setAudioSource(
         AudioSource.uri(
@@ -222,16 +237,23 @@ class PlayerController extends ChangeNotifier {
         initialPosition: startAt ?? _savedPositionFor(episode),
       );
       await _player.setSpeed(StorageService.instance.playbackSpeed);
+      if (superseded()) return;
       await StorageService.instance.setLastEpisodeId(episode.id);
+      if (superseded()) return;
 
+      _pendingStart = null;
       _loading = false;
       notifyListeners();
 
       if (autoPlay) await _player.play();
     } catch (e) {
+      debugPrint('تعذّر فتح ${episode.id}: $e');
+      if (superseded()) return;
       _loading = false;
       _error = _describeError(e);
       notifyListeners();
+      // وإلا بقي زر الإيقاف ظاهراً ولا صوت يعمل.
+      await _player.pause();
     }
   }
 
@@ -245,7 +267,7 @@ class PlayerController extends ChangeNotifier {
     if (text.contains('404')) {
       return 'ملف الصوت غير متاح على الخادم بعد.';
     }
-    return 'تعذّر تشغيل الحلقة.';
+    return 'تعذّر تشغيل الحلقة. تأكّد من الاتصال بالإنترنت، أو حمّل الحلقة أولاً.';
   }
 
   Duration _savedPositionFor(Episode episode) {
@@ -259,15 +281,20 @@ class PlayerController extends ChangeNotifier {
     return pos;
   }
 
+  /// حيث يُستأنف عند إعادة الفتح؛ موضع المشغّل لا يُعتمد ما لم تُفتح الحلقة.
+  Duration? get _resumePoint =>
+      _loading || _error != null ? _pendingStart : _player.position;
+
   Future<void> retry() async {
     final episode = _episode;
     if (episode == null) return;
-    final at = _player.position;
+    final at = _resumePoint;
     _episode = null;
     await open(episode, startAt: at);
   }
 
   Future<void> playPause() async {
+    if (_error != null) return retry();
     if (_player.playing) {
       await _player.pause();
       await _persistProgress();
@@ -396,7 +423,8 @@ class PlayerController extends ChangeNotifier {
   // ===== حفظ التقدّم =====
   Future<void> _persistProgress() async {
     final episode = _episode;
-    if (episode == null) return;
+    // أثناء الفتح يكون موضع المشغّل للحلقة السابقة لا لهذه.
+    if (episode == null || _loading || _error != null) return;
     final pos = _player.position;
     if (pos <= Duration.zero) return;
     final total = duration;
@@ -418,7 +446,7 @@ class PlayerController extends ChangeNotifier {
     if (_episode?.id != episode.id) return;
     final path = await DownloadService.instance.localPath(episode);
     if (!await File(path).exists()) return;
-    final at = _player.position;
+    final at = _resumePoint;
     final wasPlaying = _player.playing;
     _episode = null;
     await open(episode, startAt: at, autoPlay: wasPlaying);
