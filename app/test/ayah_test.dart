@@ -15,6 +15,7 @@ void main() {
     );
     expect(quotes.single.surah, 2);
     expect(quotes.single.ayah, 43);
+    expect(quotes.single.lastAyah, 43);
     expect(quotes.single.text, 'وَأَقِيمُوا الصَّلَاةَ');
   });
 
@@ -22,6 +23,7 @@ void main() {
     final quotes = AyahQuote.extract('﴿قُلْ هُوَ اللَّهُ أَحَدٌ﴾ [الإخلاص: 1-4]');
     expect(quotes.single.surah, 112);
     expect(quotes.single.ayah, 1);
+    expect(quotes.single.lastAyah, 4);
   });
 
   test('أكثر من آية في فقرة واحدة', () {

@@ -22,7 +22,12 @@ const List<String> surahNames = [
 
 /// آية مقتبسة في النص مع إحالتها: ﴿…﴾ [البقرة: 183].
 class AyahQuote {
-  const AyahQuote({required this.text, required this.surah, required this.ayah});
+  const AyahQuote({
+    required this.text,
+    required this.surah,
+    required this.ayah,
+    required this.lastAyah,
+  });
 
   final String text;
 
@@ -32,8 +37,11 @@ class AyahQuote {
   /// رقم الآية (أول المدى إن كانت الإحالة إلى مدى).
   final int ayah;
 
+  /// آخر المدى، ويساوي [ayah] في الإحالة إلى آية واحدة.
+  final int lastAyah;
+
   static final RegExp _pattern =
-      RegExp(r'﴿([^﴾]+)﴾\s*\[([^\]:]+):\s*(\d+)[^\]]*\]');
+      RegExp(r'﴿([^﴾]+)﴾\s*\[([^\]:]+):\s*(\d+)(?:\s*[-–]\s*(\d+))?[^\]]*\]');
 
   static final Map<String, int> _surahByName = {
     for (final (i, name) in surahNames.indexed) normalizeArabic(name): i + 1,
@@ -48,6 +56,7 @@ class AyahQuote {
               text: m.group(1)!.trim(),
               surah: surah,
               ayah: int.parse(m.group(3)!),
+              lastAyah: int.parse(m.group(4) ?? m.group(3)!),
             ),
       ];
 }
@@ -78,12 +87,16 @@ class AyahEntry {
   AyahEntry({
     required this.surah,
     required this.ayah,
+    required this.lastAyah,
     required this.text,
     required this.occurrences,
   });
 
   final int surah;
   final int ayah;
+
+  /// آخر آية يشملها [text].
+  final int lastAyah;
 
   /// أطول ما اقتُبس منها؛ فالشيخ يعيد أجزاء الآية أثناء شرحها.
   final String text;

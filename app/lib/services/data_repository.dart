@@ -181,7 +181,7 @@ class DataRepository {
     if (cached != null) return cached;
 
     final occurrences = <(int, int), List<AyahOccurrence>>{};
-    final longest = <(int, int), String>{};
+    final longest = <(int, int), AyahQuote>{};
 
     for (final episode in episodes) {
       final transcript = _transcripts[episode.id];
@@ -193,8 +193,8 @@ class DataRepository {
         for (final quote in AyahQuote.extract(paragraph.text)) {
           final key = (quote.surah, quote.ayah);
           final current = longest[key];
-          if (current == null || quote.text.length > current.length) {
-            longest[key] = quote.text;
+          if (current == null || quote.text.length > current.text.length) {
+            longest[key] = quote;
           }
           if (!seen.add(key)) continue;
           occurrences.putIfAbsent(key, () => []).add(AyahOccurrence(
@@ -213,7 +213,8 @@ class DataRepository {
         AyahEntry(
           surah: key.$1,
           ayah: key.$2,
-          text: longest[key]!,
+          lastAyah: longest[key]!.lastAyah,
+          text: longest[key]!.text,
           occurrences: value,
         ),
     ]..sort((a, b) {

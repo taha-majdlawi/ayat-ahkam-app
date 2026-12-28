@@ -189,8 +189,19 @@ class _AyatScreenState extends State<AyatScreen> {
   }
 }
 
-String _reference(AyahEntry ayah, bool arabicDigits) =>
-    'سورة ${ayah.surahName}، الآية ${digits('${ayah.ayah}', arabic: arabicDigits)}';
+String _reference(AyahEntry ayah, bool arabicDigits) {
+  String n(int value) => digits('$value', arabic: arabicDigits);
+  return ayah.lastAyah > ayah.ayah
+      ? 'سورة ${ayah.surahName}، الآيات ${n(ayah.ayah)}–${n(ayah.lastAyah)}'
+      : 'سورة ${ayah.surahName}، الآية ${n(ayah.ayah)}';
+}
+
+String _timesMentioned(int count, bool arabicDigits) => switch (count) {
+      1 => 'وردت مرة واحدة',
+      2 => 'وردت مرتين',
+      >= 3 && <= 10 => 'وردت ${digits('$count', arabic: arabicDigits)} مرات',
+      _ => 'وردت ${digits('$count', arabic: arabicDigits)} مرة',
+    };
 
 class _AyahCard extends StatelessWidget {
   const _AyahCard({
@@ -348,7 +359,7 @@ class _OccurrencesSheet extends StatelessWidget {
             ),
           ),
           Text(
-            '${_reference(ayah, arabicDigits)} • وردت ${digits('${ayah.count}', arabic: arabicDigits)} مرة',
+            '${_reference(ayah, arabicDigits)} • ${_timesMentioned(ayah.count, arabicDigits)}',
             style: theme.textTheme.bodySmall,
           ),
           const GoldDivider(width: 90),
