@@ -8,6 +8,7 @@
 import json
 import re
 import sys
+import time
 import unicodedata
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -36,11 +37,24 @@ def voweled(s):
     return re.sub('(^| )([ء-ي])([\u064B-\u0650]?)\u0651', r'\1\2\3', s)
 
 
+CACHE = ROOT / '_work/mushaf.json'
+cache = json.loads(CACHE.read_text('utf-8')) if CACHE.exists() else {}
+
+
 def fetch(key):
+    if key in cache:
+        return key, cache[key]
     url = f'https://api.quran.com/api/v4/verses/by_key/{key}?fields=text_imlaei'
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return key, json.load(r)['verse']['text_imlaei']
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                cache[key] = json.load(r)['verse']['text_imlaei']
+                return key, cache[key]
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(1 + attempt)
 
 
 found = []
@@ -54,6 +68,8 @@ for f in sorted((ROOT / 'sync').glob('ep*.json')):
             found.append((f.stem, p['index'], m[1], keys))
 with ThreadPoolExecutor(6) as pool:
     mushaf = dict(pool.map(fetch, sorted({k for x in found for k in x[3]})))
+CACHE.parent.mkdir(exist_ok=True)
+CACHE.write_text(json.dumps(mushaf, ensure_ascii=False), 'utf-8')
 
 bad = 0
 for ep, i, text, keys in found:
