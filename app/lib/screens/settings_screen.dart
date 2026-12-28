@@ -233,6 +233,14 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => _open(context, AppConstants.sheikhWhatsAppUri),
             ),
             ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: const Text('سياسة الخصوصية'),
+              subtitle: const Text('لا يجمع التطبيق أي بيانات عنك'),
+              trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+              onTap: () =>
+                  _open(context, Uri.parse(AppConstants.privacyPolicyUrl)),
+            ),
+            ListTile(
               leading: const Icon(Icons.code_rounded),
               title: const Text('مستودع المشروع'),
               subtitle: const Text('GitHub'),

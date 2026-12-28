@@ -23,6 +23,10 @@ class AppConstants {
         'https://github.com/taha-majdlawi/ayat-ahkam-app/releases/download/audio-v1/',
   );
 
+  /// يشترط Google Play وجود الرابط داخل التطبيق أيضاً.
+  static const String privacyPolicyUrl =
+      'https://github.com/taha-majdlawi/ayat-ahkam-app/blob/main/store/privacy-policy.md';
+
   static const String repoUrl =
       'https://github.com/taha-majdlawi/ayat-ahkam-app';
 
