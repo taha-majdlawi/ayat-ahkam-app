@@ -2,7 +2,7 @@
   "series": "تفسير آيات الأحكام",
   "source": "إذاعة القرآن الكريم - دولة الكويت",
   "language": "ar",
-  "episodeCount": 8,
+  "episodeCount": 9,
   "episodes": [
     {
       "id": "ep01",
@@ -91,6 +91,17 @@
       "word": "word/ep08.docx",
       "sync": "sync/ep08.json",
       "paragraphCount": 33
+    },
+    {
+      "id": "ep09",
+      "number": 9,
+      "title": "تفسير آيات الأحكام – الحلقة 9",
+      "duration": 941.5,
+      "audio": "audio/ep09.m4a",
+      "text": "text/ep09.txt",
+      "word": "word/ep09.docx",
+      "sync": "sync/ep09.json",
+      "paragraphCount": 29
     }
   ]
 }
