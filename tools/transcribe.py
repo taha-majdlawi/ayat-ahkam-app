@@ -2,7 +2,7 @@
 
     py -3.12 tools/transcribe.py [ep01 ep02 …]
 
-المدخل: _work/epNN.wav (16kHz مونو) — المخرج: _work/epNN.raw.json
+المدخل: _work/epNN.wav (16kHz مونو) — المخرج: transcripts/epNN.raw.json
 يتخطّى ما فُرّغ من قبل، فإعادة تشغيله بعد انقطاع تُكمل ما بقي.
 """
 import io
@@ -28,7 +28,7 @@ eps = sys.argv[1:] or sorted(f[:4] for f in os.listdir('_work') if f.endswith('.
 model = WhisperModel('large-v3', device='cuda', compute_type='int8_float16')
 
 for ep in eps:
-    out = f'_work/{ep}.raw.json'
+    out = f'transcripts/{ep}.raw.json'
     if os.path.exists(out):
         continue
     t = time.time()

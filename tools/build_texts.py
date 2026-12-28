@@ -2,7 +2,7 @@
 
     py -3.12 tools/build_texts.py
 
-المدخل:  _work/epNN.raw.json (التفريغ) + edits/epNN.txt (التصحيح والفقرات)
+المدخل:  transcripts/epNN.raw.json (التفريغ) + edits/epNN.txt (التصحيح والفقرات)
 المخرج:  episodes.json · sync/ · text/ · word/ + نسخها داخل app/assets/data
 
 صيغة ملف التصحيح، سطر لكل مقطع من التفريغ (ما لم يُذكر يبقى كما هو):
@@ -32,7 +32,7 @@ AYAH = re.compile(r'﴿([^﴾]+)﴾')
 
 
 def build(ep):
-    raw = json.loads((ROOT / f'_work/{ep}.raw.json').read_text('utf-8'))
+    raw = json.loads((ROOT / f'transcripts/{ep}.raw.json').read_text('utf-8'))
     segs = raw['segments']
     starts, marks, texts = {0}, {}, {}
     for n, line in enumerate((ROOT / f'edits/{ep}.txt').read_text('utf-8').splitlines(), 1):
