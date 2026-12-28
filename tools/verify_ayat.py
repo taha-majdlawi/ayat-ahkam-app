@@ -27,9 +27,10 @@ def letters(s):
 
 
 def voweled(s):
+    s = unicodedata.normalize('NFC', s)
     # نُسقط ما يختلف رسماً لا لفظاً: السكون والألف الخنجرية وعلامات الوقف
     s = re.sub('[\u0652\u0653\u0670\u06D6-\u06ED\u0640*]', '', s).replace('ٱ', 'ا')
-    s = re.sub('\u064B([اى])', '\\1\u064B', s)
+    s = re.sub('\u064B(\u0651?)([اى])', '\\1\\2\u064B', s)
     s = ' '.join(unicodedata.normalize('NFC', s).split())
     # شدّة الإدغام أول الكلمة (مِن رَّبِّهِمْ) من ضبط التلاوة، لا يلتزمها الإملاء
     return re.sub('(^| )([ء-ي])([\u064B-\u0650]?)\u0651', r'\1\2\3', s)
