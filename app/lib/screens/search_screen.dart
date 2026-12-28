@@ -121,7 +121,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: _run,
                 decoration: InputDecoration(
-                  hintText: 'اكتب كلمة أو جملة… مثال: الضرر يزال',
+                  hintText: 'اكتب كلمة أو جملة… مثال: قراءة الفاتحة',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _controller.text.isEmpty
                       ? null
@@ -335,11 +335,11 @@ class _SearchIdleView extends StatelessWidget {
   final void Function(String) onPick;
 
   static const _suggestions = [
-    'الضرر يزال',
-    'اليقين لا يزول بالشك',
-    'المشقة تجلب التيسير',
-    'الأمور بمقاصدها',
-    'العادة محكمة',
+    'قراءة الفاتحة',
+    'البسملة',
+    'صلاة الجماعة',
+    'الوفاء بالعهد',
+    'الخليفة',
   ];
 
   @override
