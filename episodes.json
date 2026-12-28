@@ -2,7 +2,7 @@
   "series": "تفسير آيات الأحكام",
   "source": "إذاعة القرآن الكريم - دولة الكويت",
   "language": "ar",
-  "episodeCount": 6,
+  "episodeCount": 7,
   "episodes": [
     {
       "id": "ep01",
@@ -69,6 +69,17 @@
       "word": "word/ep06.docx",
       "sync": "sync/ep06.json",
       "paragraphCount": 35
+    },
+    {
+      "id": "ep07",
+      "number": 7,
+      "title": "تفسير آيات الأحكام – الحلقة 7",
+      "duration": 962.0,
+      "audio": "audio/ep07.m4a",
+      "text": "text/ep07.txt",
+      "word": "word/ep07.docx",
+      "sync": "sync/ep07.json",
+      "paragraphCount": 36
     }
   ]
 }
