@@ -1,0 +1,23 @@
+1. Screen recording (captured on a physical iPhone, from app launch through the typical user flow):
+[VIDEO LINK]
+
+2. Purpose and target audience
+"Tafsir Ayat Al-Ahkam" ("Commentary on the Legal Verses of the Quran") is an audio-and-text app for Arabic-speaking Muslims, especially students of Islamic law. This first version presents the first 10 episodes of a lecture series by Dr. Adnan bin Awad Al-Rasheedi (Faculty of Sharia, Kuwait University). Each episode's transcript is highlighted in sync with the audio, so listeners can follow along and jump to any paragraph. The app also provides full-text search, an index of the Quran verses discussed (in Quran order), offline downloads, favorites and bookmarks, playback speed, a sleep timer, and resume-where-you-left-off.
+
+3. How to use the app (no account, no sign-in, no purchases)
+- Launch the app and tap the button on the welcome screen.
+- Episodes tab: tap any episode to play it; the current paragraph is highlighted. Tap a paragraph to jump to it.
+- Verses tab: index of verses; tap one to see every place it appears.
+- Search tab: type a word or tap a suggestion to search all transcripts.
+- Library tab: favorites, bookmarks and downloads. Settings tab: appearance, text size, playback, downloads, contact.
+- The download icon on an episode saves it for offline listening.
+
+4. External services
+GitHub Releases (HTTPS) only, as a file host for the audio files. No analytics, advertising, authentication, payment, or AI services in the app, and no user data is collected. Transcripts, fonts and images are bundled inside the app.
+
+5. Regional differences
+None.
+
+6. Third-party material and authorization
+[CONFIRM BEFORE SUBMITTING: state how the speaker authorized publishing this series, and attach his written permission if available.]
+The series was originally broadcast on Kuwait Holy Quran Radio, credited in the app as the source.
