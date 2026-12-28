@@ -1,0 +1,24 @@
+# ===== الصوتيات (كبيرة الحجم — تُرفع مرفقاتِ إصدار لا إلى Git) =====
+raw/
+audio/
+_ogg/
+app/assets/audio/
+
+# ===== مخرجات وسيطة وحزم مبنية =====
+_work/
+dist/
+
+# ===== أسرار التوقيع — لا تُرفع أبداً =====
+*.jks
+*.keystore
+*.p8
+*.p12
+key.properties
+
+# ===== نظام =====
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+__pycache__/
